@@ -12,8 +12,6 @@ const context = JSON.parse(fs.readFileSync(config.source.path + config.source.co
 
 const context_prefixes = Object.assign({},context , prefixes)
 
-const virtuoso = config.deploy.virtuoso ;
-
 const frame_skos_prefixes = {
     "@context": context_prefixes,
     "@type": ["rdfs:Resource", "skos:ConceptScheme", "skos:Collection", "skos:Concept"],

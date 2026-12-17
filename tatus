@@ -1,0 +1,186 @@
+[1mdiff --git a/Jenkinsfile.groovy b/Jenkinsfile.groovy[m
+[1mindex 887c1c3..25e09fb 100644[m
+[1m--- a/Jenkinsfile.groovy[m
+[1m+++ b/Jenkinsfile.groovy[m
+[36m@@ -3,7 +3,7 @@[m [mpipeline {[m
+     agent {[m
+         kubernetes {[m
+             inheritFrom 'jenkins-jenkins-agent'[m
+[31m-            yaml podBuilder.from([maven.podSpec(21), trivy])[m
+[32m+[m[32m            yaml podBuilder.from([maven.podSpec(21, 'ubuntu'), trivy])[m[41m[m
+         }[m
+     }[m
+     stages {[m
+[1mdiff --git a/bamboo-specs/bamboo.yml b/bamboo-specs/bamboo.yml[m
+[1mdeleted file mode 100644[m
+[1mindex c98962a..0000000[m
+[1m--- a/bamboo-specs/bamboo.yml[m
+[1m+++ /dev/null[m
+[36m@@ -1,94 +0,0 @@[m
+[31m----[m
+[31m-version: 2[m
+[31m-plan:[m
+[31m-  project-key: DOV[m
+[31m-  key: DOVBOORMETHODE[m
+[31m-  name: codelijst-boormethode[m
+[31m-[m
+[31m-triggers:[m
+[31m-  - polling: 130[m
+[31m-[m
+[31m-variables:[m
+[31m-  release_version: patch[m
+[31m-[m
+[31m-stages:[m
+[31m-  - Build:[m
+[31m-      jobs:[m
+[31m-        - Build[m
+[31m-  - Release:[m
+[31m-      manual: true[m
+[31m-      jobs:[m
+[31m-        - Release[m
+[31m-[m
+[31m-Build:[m
+[31m-  key: BD[m
+[31m-  tasks:[m
+[31m-    - maven:[m
+[31m-        executable: Maven 3.6[m
+[31m-        jdk: JDK11[m
+[31m-        goal: clean deploy[m
+[31m-  requirements:[m
+[31m-    - REMOTE_ONLY[m
+[31m-labels:[m
+[31m-- dov-codetabel[m
+[31m-[m
+[31m-Release:[m
+[31m-  key: REL[m
+[31m-  tasks:[m
+[31m-    - any-task:[m
+[31m-        plugin-key: com.davidehringer.atlassian.bamboo.maven.maven-pom-parser-plugin:maven-pom-parser-plugin[m
+[31m-        configuration:[m
+[31m-          variableType: '0'[m
+[31m-          gavOrCustom: '0'[m
+[31m-          prefixOption: '1'[m
+[31m-    - script:[m
+[31m-        interpreter: BINSH_OR_CMDEXE[m
+[31m-        scripts:[m
+[31m-        - |-[m
+[31m-          #!/bin/bash[m
+[31m-  [m
+[31m-          export bamboo_maven_version="${bamboo.maven.version}"[m
+[31m-          /opt/scripts/release/extract_maven_version.sh[m
+[31m-    - inject-variables:[m
+[31m-        file: versions.properties[m
+[31m-        scope: LOCAL[m
+[31m-        namespace: inject[m
+[31m-    - script:[m
+[31m-        interpreter: BINSH_OR_CMDEXE[m
+[31m-        scripts:[m
+[31m-        - rm versions.properties[m
+[31m-    - maven:[m
+[31m-        executable: Maven 3.6[m
+[31m-        jdk: JDK11[m
+[31m-        goal: release:clean release:prepare -e --batch-mode -DreleaseVersion=${bamboo.inject.release_version} -DdevelopmentVersion=${bamboo.inject.snapshot_version} -Dtag=${bamboo.SVN}[m
+[31m-    - maven:[m
+[31m-        executable: Maven 3.6[m
+[31m-        jdk: JDK11[m
+[31m-        goal: release:perform --batch-mode -s /opt/maven-settings/release/settings.xml[m
+[31m-  requirements:[m
+[31m-    - REMOTE_ONLY[m
+[31m-[m
+[31m----[m
+[31m-version: 2[m
+[31m-plan:[m
+[31m-  key: DOV-DOVBOORMETHODE[m
+[31m-[m
+[31m-plan-permissions:[m
+[31m-  - groups:[m
+[31m-      - bamboo-admin[m
+[31m-      - bamboo-release[m
+[31m-      - developer-admin[m
+[31m-      - dov-admin[m
+[31m-    permissions:[m
+[31m-      - view[m
+[31m-      - edit[m
+[31m-      - build[m
+[31m-      - clone[m
+[31m-      - admin[m
+[31m-  - groups:[m
+[31m-      - developer-admin[m
+[31m-    roles:[m
+[31m-      - logged-in[m
+[31m-    permissions:[m
+[31m-      - view[m
+[31m-      - build[m
+[1mdiff --git a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.csv b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.csv[m
+[1mindex a5b7e24..01de236 100644[m
+[1m--- a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.csv[m
+[1m+++ b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.csv[m
+[36m@@ -38,4 +38,4 @@[m [mhttps://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/trilboring,h[m
+ https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/veenboring,http://www.w3.org/2004/02/skos/core#Concept,be.vlaanderen.bodemenondergrond.data.id.concept.boormethode.veenboring,https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode,null,veenboring,veenboring,null,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring,Handboring uitgevoerd met een veenboor voor (semi) geroerde staalname.,Handboring uitgevoerd met een veenboor voor (semi) geroerde staalname.|Beschrijving in CMA/1/A.4 - Apparatuur en materiaal (https://reflabos.vito.be/2024/CMA_1_A.4.pdf).,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring,https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode,null,null,null[m
+ https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/vrijwitboring,http://www.w3.org/2004/02/skos/core#Concept,be.vlaanderen.bodemenondergrond.data.id.concept.boormethode.vrijwitboring,https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode,null,vrijwitboring,vrijwitboring,null,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring,Handboring uitgevoerd met een vrijwitboor voor ongeroerde staalname om de gelaagdheid en samenstelling van een bodem te beschrijven.,Beschrijving in CMA/1/A.4 - Apparatuur en materiaal (https://reflabos.vito.be/2024/CMA_1_A.4.pdf).|Handboring uitgevoerd met een vrijwitboor voor ongeroerde staalname om de gelaagdheid en samenstelling van een bodem te beschrijven.,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring,https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode,null,null,null[m
+ https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/zuigerboring,http://www.w3.org/2004/02/skos/core#Concept,be.vlaanderen.bodemenondergrond.data.id.concept.boormethode.zuigerboring,https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode,null,zuigerboring,zuigerboring,vanderstaayboring,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring,Handboring uitgevoerd met een zuigerboor voorzien van een roestvrij stalen steekbuis voor ongeroerde staalname.,Handboring uitgevoerd met een zuigerboor voorzien van een roestvrij stalen steekbuis voor ongeroerde staalname.|Beschrijving in CMA/1/A.1 - Type Boringen en uitvoeringsmethodes gehanteerd bij staalname (https://reflabos.vito.be/2018/CMA_1_A.1.pdf). Beschrijving in CMA/1/A.4 - Apparatuur en materiaal (https://reflabos.vito.be/2024/CMA_1_A.4.pdf).,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring,https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode,null,null,null[m
+[31m-https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode,http://www.w3.org/2004/02/skos/core#ConceptScheme,be.vlaanderen.bodemenondergrond.data.id.conceptscheme.boormethode,null,null,boormethodes,Conceptschema boormethodes,null,null,null,Beschrijving welke procedure werd gevolgd bij de bemonstering.,Beschrijving welke procedure werd gevolgd bij de bemonstering.,null,null,null,null,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/avegaarboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/diagrafieboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/directespoelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/drogeboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/edelmanboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/geenboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/gestokenboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/graafmachine|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/grijperboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/grindboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/gutsboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/hamerboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handlepelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handpulsboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handsteekboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/kernboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/lans|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/lepelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/luchthevel|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/machinaleboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/meerderetechnieken|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/omgekeerdespoelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/onbekend|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/pulsboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/ramguts|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/ramkernboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/riversideboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/rollerbit|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/slagboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/sonischeboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/spade|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/spiraalboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/spoelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/trilboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/veenboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/vrijwitboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/zuigerboring[m
+\ No newline at end of file[m
+[32m+[m[32mhttps://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode,http://www.w3.org/2004/02/skos/core#ConceptScheme,be.vlaanderen.bodemenondergrond.data.id.conceptscheme.boormethode,null,null,boormethodes,Codelijst boormethodes,null,null,null,Beschrijving welke procedure werd gevolgd bij de bemonstering.,Beschrijving welke procedure werd gevolgd bij de bemonstering.,null,null,null,null,https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/avegaarboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/diagrafieboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/directespoelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/drogeboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/edelmanboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/geenboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/gestokenboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/graafmachine|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/grijperboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/grindboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/gutsboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/hamerboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handlepelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handpulsboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/handsteekboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/kernboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/lans|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/lepelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/luchthevel|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/machinaleboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/meerderetechnieken|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/omgekeerdespoelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/onbekend|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/pulsboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/ramguts|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/ramkernboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/riversideboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/rollerbit|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/slagboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/sonischeboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/spade|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/spiraalboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/spoelboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/trilboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/veenboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/vrijwitboring|https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/zuigerboring[m
+\ No newline at end of file[m
+[1mdiff --git a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.jsonld b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.jsonld[m
+[1mindex 1b55306..70b55e5 100644[m
+[1m--- a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.jsonld[m
+[1m+++ b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.jsonld[m
+[36m@@ -1,5 +1,13 @@[m
+ {[m
+     "@context": {[m
+[32m+[m[32m        "sparql-service-description-graph": {[m
+[32m+[m[32m            "@id": "http://www.w3.org/ns/sparql-service-description#graph",[m
+[32m+[m[32m            "@type": "@id"[m
+[32m+[m[32m        },[m
+[32m+[m[32m        "defaultGraph": {[m
+[32m+[m[32m            "@id": "http://www.w3.org/ns/sparql-service-description#defaultGraph",[m
+[32m+[m[32m            "@type": "@id"[m
+[32m+[m[32m        },[m
+         "collections": {[m
+             "@type": "@id",[m
+             "@reverse": "member"[m
+[36m@@ -1306,7 +1314,7 @@[m
+             ],[m
+             "notation": "boormethodes",[m
+             "note": "Beschrijving welke procedure werd gevolgd bij de bemonstering.",[m
+[31m-            "prefLabel": "Conceptschema boormethodes"[m
+[32m+[m[32m            "prefLabel": "Codelijst boormethodes"[m
+         }[m
+     ][m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.nt b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.nt[m
+[1mindex 29a5848..20a48d8 100644[m
+[1m--- a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.nt[m
+[1m+++ b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.nt[m
+[36m@@ -671,4 +671,4 @@[m
+ <https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode> <http://www.w3.org/2004/02/skos/core#hasTopConcept> <https://data.bodemenondergrond.vlaanderen.be/id/concept/boormethode/zuigerboring> .[m
+ <https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode> <http://www.w3.org/2004/02/skos/core#notation> "boormethodes" .[m
+ <https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode> <http://www.w3.org/2004/02/skos/core#note> "Beschrijving welke procedure werd gevolgd bij de bemonstering."@nl .[m
+[31m-<https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode> <http://www.w3.org/2004/02/skos/core#prefLabel> "Conceptschema boormethodes"@nl .[m
+[32m+[m[32m<https://data.bodemenondergrond.vlaanderen.be/id/conceptscheme/boormethode> <http://www.w3.org/2004/02/skos/core#prefLabel> "Codelijst boormethodes"@nl .[m
+[1mdiff --git a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.ttl b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.ttl[m
+[1mindex 2f3c1ab..9cd8f3c 100644[m
+[1m--- a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.ttl[m
+[1m+++ b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.ttl[m
+[36m@@ -498,4 +498,4 @@[m [mconceptscheme:boormethode dc:identifier "be.vlaanderen.bodemenondergrond.data.id[m
+     skos:hasTopConcept concept:avegaarboring, concept:diagrafieboring, concept:directespoelboring, concept:drogeboring, concept:edelmanboring, concept:geenboring, concept:gestokenboring, concept:graafmachine, concept:grijperboring, concept:grindboring, concept:gutsboring, concept:hamerboring, concept:handboring, concept:handlepelboring, concept:handpulsboring, concept:handsteekboring, concept:kernboring, concept:lans, concept:lepelboring, concept:luchthevel, concept:machinaleboring, concept:meerderetechnieken, concept:omgekeerdespoelboring, concept:onbekend, concept:pulsboring, concept:ramguts, concept:ramkernboring, concept:riversideboring, concept:rollerbit, concept:slagboring, concept:sonischeboring, concept:spade, concept:spiraalboring, concept:spoelboring, concept:trilboring, concept:veenboring, concept:vrijwitboring, concept:zuigerboring;[m
+     skos:notation "boormethodes";[m
+     skos:note "Beschrijving welke procedure werd gevolgd bij de bemonstering."@nl;[m
+[31m-    skos:prefLabel "Conceptschema boormethodes"@nl.[m
+[32m+[m[32m    skos:prefLabel "Codelijst boormethodes"@nl.[m
+[1mdiff --git a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.xlsx b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.xlsx[m
+[1mindex 57a72ff..763fdc7 100644[m
+Binary files a/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.xlsx and b/src/main/resources/be/vlaanderen/bodemenondergrond/data/id/conceptscheme/boormethode/boormethode.xlsx differ
+[1mdiff --git a/src/source/codelijst-source.csv b/src/source/codelijst-source.csv[m
+[1mindex b6c51d9..b3a4214 100644[m
+[1m--- a/src/source/codelijst-source.csv[m
+[1m+++ b/src/source/codelijst-source.csv[m
+[36m@@ -1,5 +1,5 @@[m
+ uri,dc.identifier,collections,notation,prefLabel,altLabel,broader,broaderTransitive,broadMatch,changeNote,closeMatch,definition,note,exactMatch,example,hiddenLabel,historyNote,inScheme,mappingRelation,note,related,relatedMatch,scopeNote,semanticRelation,topConceptOf[m
+[31m-conceptscheme:boormethode,be.vlaanderen.bodemenondergrond.data.id.conceptscheme.boormethode,,boormethodes,Conceptschema boormethodes,,,,,,,Beschrijving welke procedure werd gevolgd bij de bemonstering.,,,,,,,,,,,,,[m
+[32m+[m[32mconceptscheme:boormethode,be.vlaanderen.bodemenondergrond.data.id.conceptscheme.boormethode,,boormethodes,Codelijst boormethodes,,,,,,,Beschrijving welke procedure werd gevolgd bij de bemonstering.,,,,,,,,,,,,,[m
+ collectie:boormethodes,be.vlaanderen.bodemenondergrond.data.id.collection.boormethode.boormethodes,,collectie_boormethodes,Collectie van boormethodes,,,,,,,,,,,,,conceptscheme:boormethode,,,,,,,[m
+ concept:onbekend,be.vlaanderen.bodemenondergrond.data.id.concept.boormethode.onbekend,collectie:boormethodes,onb
